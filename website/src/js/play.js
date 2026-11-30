@@ -286,7 +286,7 @@
         const words = G.fleeWords();
         for (let p = 1; p < G.nP; p++) { bubble(p, FLEE_SAY[words[p]], words[p], FLEE_WORD); await sleep(350); }
         const flee = await ask(T('<b>Flee or fight?</b>', '<b>Fliehen oder kämpfen?</b>'),
-          [{ label: '⚔ ' + T('Fight', 'Kämpfen'), value: false, cls: 'fight' }, { label: T('Flee', 'Fliehen') + ' ↓', value: true, cls: 'flee' }],
+          [{ label: '⚔ ' + T('Fight', 'Kämpfen'), value: false, cls: 'fight' }, { label: T('Flee', 'Fliehen'), value: true, cls: 'flee' }],
           () => tip(G.fleeHint().flee ? T('Flee.', 'Flieht.') : T('Fight.', 'Kämpft.')));
         if (!alive(id)) return;
         if (flee) {
