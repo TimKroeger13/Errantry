@@ -55,7 +55,7 @@
   $('#startGame').addEventListener('click', () => newGame());
 
   // ================================================================== state + rendering
-  let G = null, gameId = 0, override = null; // override: shown state of a bot while it resolves
+  let G = null, gameId = 0, override = null, abortTurn = null; // override: shown state of a bot while it resolves
   const elBots = $('#bots'), elMe = $('#me'), elHand = $('#hand'), elDeck = $('#deck'), elPrompt = $('#prompt'), elChoices = $('#choices'), elLog = $('#log');
 
   function cardEl(c, opt) {
@@ -215,12 +215,46 @@
   }
   function promptOnly(html) { const old = $('.tipline'); if (old) old.remove(); elPrompt.innerHTML = html; elChoices.innerHTML = ''; }
 
+  // ================================================================== back to the table setup (bots, variant)
+  const toSetupBtn = $('#toSetup');
+  let confirmTimer = null;
+  function resetToSetupBtn() {
+    clearTimeout(confirmTimer);
+    toSetupBtn.classList.remove('confirm');
+    toSetupBtn.innerHTML = T('⚙ New table', '⚙ Neuer Tisch');
+  }
+  toSetupBtn.addEventListener('click', () => {
+    const running = G && !G.result;
+    if (running && !toSetupBtn.classList.contains('confirm')) {
+      toSetupBtn.classList.add('confirm');
+      toSetupBtn.innerHTML = T('End this game?', 'Partie beenden?');
+      confirmTimer = setTimeout(resetToSetupBtn, 3500);
+      return;
+    }
+    toSetup();
+  });
+  function toSetup() {
+    gameId++; // the running game loop stops at its next step
+    if (abortTurn) abortTurn();
+    pending = null;
+    resetToSetupBtn();
+    toSetupBtn.hidden = true;
+    ['#over', '#reveal', '#resolveHost', '#table'].forEach((sel) => { $(sel).hidden = true; });
+    $('#resolveHost').innerHTML = ''; $('#reveal').innerHTML = '';
+    $('#me').hidden = false;
+    const hb = $('.handbox'); if (hb) hb.style.visibility = '';
+    document.querySelectorAll('.ghost-fly, .toast').forEach((e) => e.remove());
+    $('#setup').hidden = false;
+    window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
+  }
+
   // ================================================================== game flow
   async function newGame() {
     const id = ++gameId;
     $('#over').hidden = true;
     $('#setup').hidden = true;
     $('#table').hidden = false;
+    resetToSetupBtn(); $('#toSetup').hidden = false;
     G = Game.create({ players: opts.players, variant: opts.variant });
     elLog.innerHTML = ''; elHand.dataset.sig = '';
     buildSeats();
@@ -512,7 +546,9 @@
       window.addEventListener('pointermove', onMove, { passive: false });
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onUp);
+      abortTurn = cleanup;
       function cleanup() {
+        abortTurn = null;
         tbl.removeEventListener('click', onClick);
         elHand.removeEventListener('pointerdown', onDown);
         window.removeEventListener('pointermove', onMove);
@@ -609,7 +645,7 @@
     o.onclick = (e) => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.a === 'again') newGame();
-      if (b.dataset.a === 'setup') { o.hidden = true; $('#table').hidden = true; $('#setup').hidden = false; gameId++; }
+      if (b.dataset.a === 'setup') toSetup();
     };
     log('<b>' + (res.win ? T('Victory.', 'Sieg.') : T('Defeat.', 'Niederlage.')) + '</b>');
   }
