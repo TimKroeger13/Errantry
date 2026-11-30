@@ -67,17 +67,18 @@
     <div class="seats bots" id="bots"></div>
     <div class="center">
       <div class="deck" id="deck"><div class="deckstack"></div><span class="deckn" id="deckn"></span></div>
-      <div class="dice" id="dice" aria-live="polite"></div>
+      <div class="bar" id="bar" aria-live="polite">
+        <p class="prompt" id="prompt"></p>
+        <div class="choices" id="choices"></div>
+        <div class="dice" id="dice"></div>
+      </div>
     </div>
+    <div class="reveal" id="reveal" hidden></div>
     <div class="seats mine" id="me"></div>
     <div class="resolve-inline" id="resolveHost" hidden></div>
     <div class="handbox">
       <div class="hand-label"><span class="en">Your hand</span><span class="de">Deine Hand</span></div>
       <div class="hand" id="hand"></div>
-    </div>
-    <div class="bar" id="bar" aria-live="polite">
-      <p class="prompt" id="prompt"></p>
-      <div class="choices" id="choices"></div>
     </div>
     <details class="glog"><summary><span class="en">Game log</span><span class="de">Spielverlauf</span></summary><ol id="log"></ol></details>
   </section>

@@ -10,7 +10,8 @@
   const BACK = 'url("' + D.src({ back: true }) + '")';
   document.querySelectorAll('.deckstack, .arrive-deck').forEach((e) => { e.style.backgroundImage = BACK; });
   const WORD = [T('No', 'Nein'), T('Open', 'Offen'), T('Want', 'Ja'), T('Must', 'Unbedingt')];
-  const FLEE_SAY = [T('I would rather fight.', 'Lieber nicht fliehen.'), T('Either way.', 'Mir ist es gleich.'), T('I would flee.', 'Ich wäre fürs Fliehen.'), T('We must flee!', 'Wir müssen fliehen!')];
+  const FLEE_WORD = [T('Fight', 'Kämpfen'), T('Either', 'Offen'), T('Flee', 'Fliehen'), T('Must flee', 'Unbedingt fliehen')];
+  const FLEE_SAY = [T('I want to fight.', 'Ich will kämpfen.'), T('Either way.', 'Mir ist es gleich.'), T('I would flee.', 'Ich wäre fürs Fliehen.'), T('We must flee!', 'Wir müssen fliehen!')];
   const START_SAY = [T('Let someone else start.', 'Fangt lieber ohne mich an.'), T('Either way.', 'Mir ist es gleich.'), T('I would like to start.', 'Ich würde gern anfangen.'), T('I must start!', 'Ich muss anfangen!')];
 
   // ================================================================== language pill
@@ -146,9 +147,10 @@
   function setTurn(p) { document.querySelectorAll('.pseat').forEach((s) => s.classList.toggle('turn', +s.dataset.p === p)); }
   function log(html) { const li = h('li', '', html); elLog.appendChild(li); }
   function sayAt(p, html, kind, sticky) { const s = seat(p); root.ErrSay(s, html, { kind, sticky, at: { x: s.clientWidth / 2, y: -8 } }); }
-  function bubble(p, text, level) {
+  function bubble(p, text, level, words) {
+    words = words || WORD;
     const b = $('.sayb', seat(p));
-    b.innerHTML = text ? `<span class="bub">${text}${level != null ? ` <b class="w${level === 3 ? ' hot' : ''}">${WORD[level]}</b>` : ''}</span>` : '';
+    b.innerHTML = text ? `<span class="bub">${text}${level != null ? ` <b class="w${level === 3 ? ' hot' : ''}">${words[level]}</b>` : ''}</span>` : '';
   }
   const clearBubbles = () => { for (let p = 0; p < G.nP; p++) bubble(p, ''); };
 
@@ -187,6 +189,7 @@
   // ================================================================== asking the player
   let pending = null;
   function ask(prompt, buttons, hint) {
+    const old = $('.tipline'); if (old) old.remove();
     elPrompt.innerHTML = prompt;
     elChoices.innerHTML = '';
     return new Promise((res) => {
@@ -203,7 +206,14 @@
       }
     });
   }
-  function promptOnly(html) { elPrompt.innerHTML = html; elChoices.innerHTML = ''; }
+  // the hint: one short recommendation right under the buttons
+  function tip(html) {
+    let t = $('.tipline', elChoices.parentNode);
+    if (!t) { t = h('p', 'tipline'); elChoices.after(t); }
+    t.innerHTML = '💡 ' + html;
+    t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');
+  }
+  function promptOnly(html) { const old = $('.tipline'); if (old) old.remove(); elPrompt.innerHTML = html; elChoices.innerHTML = ''; }
 
   // ================================================================== game flow
   async function newGame() {
@@ -238,19 +248,18 @@
       // ---------------------------------------------------- flee?
       if (G.canFlee) {
         const words = G.fleeWords();
-        for (let p = 1; p < G.nP; p++) { bubble(p, FLEE_SAY[words[p]], words[p]); await sleep(350); }
-        const flee = await ask(T('<b>Shall we flee?</b> Look at your hand and listen to the others. You decide.', '<b>Fliehen wir?</b> Schau auf deine Hand und hör auf die anderen. Du entscheidest.'),
+        for (let p = 1; p < G.nP; p++) { bubble(p, FLEE_SAY[words[p]], words[p], FLEE_WORD); await sleep(350); }
+        const flee = await ask(T('<b>Flee or fight?</b>', '<b>Fliehen oder kämpfen?</b>'),
           [{ label: '⚔ ' + T('Fight', 'Kämpfen'), value: false, cls: 'fight' }, { label: T('Flee', 'Fliehen') + ' ↓', value: true, cls: 'flee' }],
-          () => { const ht = G.fleeHint(); sayAt(0, T('The bots would say <b>', 'Die Bots würden <b>') + WORD[ht.word] + T('</b> with your hand. Together that means: ', '</b> sagen mit deiner Hand. Zusammen hieße das: ') + '<b>' + (ht.flee ? T('flee', 'fliehen') : T('fight', 'kämpfen')) + '</b>.'); });
+          () => tip(G.fleeHint().flee ? T('Flee.', 'Flieht.') : T('Fight.', 'Kämpft.')));
         if (!alive(id)) return;
         if (flee) {
-          const rects = [...elHand.children].map(rectOf);
+          clearBubbles();
+          await fleeReveal(id);
+          if (!alive(id)) return;
           G.decideFlee(true, words);
-          log(T('You flee. All hands go under the deck.', 'Ihr flieht. Alle Hände kommen unter das Deck.'));
-          promptOnly(T('<b>You flee.</b> All hands are shuffled and go under the deck.', '<b>Ihr flieht.</b> Alle Hände werden gemischt und kommen unter das Deck.'));
-          await fleeAnimation(rects);
           render();
-          await sleep(500);
+          await sleep(400);
           continue;
         }
         G.decideFlee(false, words);
@@ -265,9 +274,9 @@
       // ---------------------------------------------------- who starts?
       const sw = G.startWords();
       for (let p = 1; p < G.nP; p++) { bubble(p, START_SAY[sw[p]], sw[p]); await sleep(300); }
-      const meFirst = await ask(T('<b>Who starts?</b> Do you want to play the first card?', '<b>Wer beginnt?</b> Willst du die erste Karte spielen?'),
+      const meFirst = await ask(T('<b>Who starts?</b>', '<b>Wer beginnt?</b>'),
         [{ label: T('I start', 'Ich fange an'), value: true }, { label: G.nP === 2 ? T('Bot 1 starts', 'Bot 1 fängt an') : T('Let the bots decide', 'Die Bots machen es aus'), value: false, cls: 'ghost' }],
-        () => { const ht = G.startHint(); sayAt(0, ht.start === 0 ? T('With your hand the bots would want to start themselves: <b>start</b>.', 'Mit deiner Hand würden die Bots selbst anfangen wollen: <b>fang an</b>.') : T('The bots would let <b>' + NAMES[ht.start] + '</b> start.', 'Die Bots würden <b>' + NAMES[ht.start] + '</b> anfangen lassen.')); });
+        () => tip(G.startHint().start === 0 ? T('Start yourself.', 'Fang an.') : T('Let the bots start.', 'Lass die Bots anfangen.')));
       if (!alive(id)) return;
       let starter = 0;
       if (!meFirst) {
@@ -322,27 +331,64 @@
     }
   }
 
-  async function fleeAnimation(rects) {
-    if (reduced()) return;
-    const deckR = rectOf(elDeck);
-    // the hand cards fly onto the deck
-    const ghosts = rects.map((r, i) => {
-      const el = elHand.children[i];
-      if (!el) return null;
-      const gEl = el.cloneNode(true);
-      Object.assign(gEl.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', zIndex: 3000, transition: `transform .55s cubic-bezier(.4,.1,.3,1) ${i * 0.06}s, opacity .3s ${0.5 + i * 0.06}s`, pointerEvents: 'none' });
-      document.body.appendChild(gEl);
-      return { gEl, r };
-    }).filter(Boolean);
-    elHand.style.visibility = 'hidden';
-    for (let p = 1; p < G.nP; p++) $('.backs', seat(p)).classList.add('away');
-    requestAnimationFrame(() => ghosts.forEach(({ gEl, r }) => { gEl.style.transform = `translate(${deckR.left - r.left}px, ${deckR.top - r.top}px) rotate(${Math.random() * 20 - 10}deg)`; gEl.style.opacity = '0'; }));
-    elDeck.classList.add('shuffle');
-    await sleep(1100);
-    ghosts.forEach(({ gEl }) => gEl.remove());
-    elHand.style.visibility = '';
-    elDeck.classList.remove('shuffle');
+  // Fleeing: every hand is shown face up in the middle; you look at them, then shuffle them under the deck.
+  async function fleeReveal(id) {
+    const g = G.g, rv = $('#reveal');
+    rv.innerHTML = '';
+    rv.hidden = false;
+    const flights = [];
+    const handRects = [...elHand.children].map(rectOf);
+    for (let p = 0; p < G.nP; p++) {
+      const grp = h('div', 'rgroup', '<b>' + NAMES[p] + '</b><div class="rcards"></div>');
+      const row = $('.rcards', grp);
+      g.players[p].hand.forEach((c) => row.appendChild(cardEl(c, { focus: false })));
+      rv.appendChild(grp);
+    }
+    // the cards come from the hands: yours from below, the bots' from their backs
+    const backs = {};
+    for (let p = 1; p < G.nP; p++) { backs[p] = rectOf($('.backs', seat(p))); $('.backs', seat(p)).classList.add('away'); }
+    $('.handbox').style.visibility = 'hidden';
+    [...rv.querySelectorAll('.rgroup')].forEach((grp, p) => {
+      [...grp.querySelectorAll('.card')].forEach((el, i) => flights.push(flyTo(el, p === 0 ? handRects[i] : backs[p], { delay: (p * 3 + i) * 0.05 })));
+    });
+    rv.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    await Promise.all(flights);
+    log(T('You flee. Under the deck: ', 'Ihr flieht. Unter das Deck: ') + g.players.map((pl) => pl.hand.map((c) => D.short(G.disp(c))).join(' ')).join(' · '));
+    await ask(T('<b>You flee.</b> These cards go under the deck.', '<b>Ihr flieht.</b> Diese Karten kommen unter das Deck.'),
+      [{ label: T('Shuffle under the deck ↓', 'Unter das Deck mischen ↓'), value: true }]);
+    if (!alive(id)) return;
+    promptOnly(T('Shuffling…', 'Wird gemischt …'));
+    await sweepToDeck([...rv.querySelectorAll('.card')]);
+    rv.hidden = true;
+    rv.innerHTML = '';
+    $('.handbox').style.visibility = '';
     for (let p = 1; p < G.nP; p++) $('.backs', seat(p)).classList.remove('away');
+  }
+
+  // cards fly onto the deck, which shuffles
+  async function sweepToDeck(els) {
+    const deckR = rectOf(elDeck);
+    if (reduced()) return;
+    const ghosts = els.map((el, i) => {
+      const r = el.getBoundingClientRect();
+      const gEl = el.cloneNode(true);
+      Object.assign(gEl.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', margin: 0, zIndex: 3000, pointerEvents: 'none',
+        transition: `transform .6s cubic-bezier(.4,.1,.3,1) ${i * 0.04}s, opacity .25s ${0.5 + i * 0.04}s` });
+      document.body.appendChild(gEl);
+      el.style.visibility = 'hidden';
+      return { gEl, r };
+    });
+    requestAnimationFrame(() => ghosts.forEach(({ gEl, r }) => {
+      const s = deckR.width / r.width;
+      gEl.style.transformOrigin = '0 0';
+      gEl.style.transform = `translate(${deckR.left - r.left}px, ${deckR.top - r.top}px) scale(${s}) rotate(${Math.random() * 16 - 8}deg)`;
+      gEl.style.opacity = '0';
+    }));
+    await sleep(500);
+    elDeck.classList.add('shuffle');
+    await sleep(600 + els.length * 40);
+    ghosts.forEach(({ gEl }) => gEl.remove());
+    elDeck.classList.remove('shuffle');
   }
 
   async function rollDice(dice) {
@@ -363,13 +409,13 @@
       const g = G.g;
       const hint = () => {
         const mv = G.playHint();
-        if (mv.pass) return sayAt(0, T('Keep your last card.', 'Behalte deine letzte Karte.'));
+        if (mv.pass) return tip(T('Keep your last card.', 'Behalte deine letzte Karte.'));
         const el = $('[data-id="' + mv.card.id + '"]', elHand);
         if (el) { el.classList.remove('hinted'); void el.offsetWidth; el.classList.add('hinted'); }
-        sayAt(0, T('The bots would play the <b>', 'Die Bots würden die <b>') + D.short(G.disp(mv.card)) + T('</b> to <b>', '</b> zu <b>') + (mv.target === 0 ? T('you', 'dir') : NAMES[mv.target]) + '</b>' + T('.', ' spielen.'));
+        tip(T('Play ', 'Spiel ') + '<b>' + D.short(G.disp(mv.card)) + '</b>' + T(' to ', ' zu ') + '<b>' + (mv.target === 0 ? T('yourself', 'dir') : NAMES[mv.target]) + '</b>.');
       };
       const buttons = G.canKeep() ? [{ label: T('Keep my last card', 'Letzte Karte behalten'), value: 'keep', cls: 'ghost' }] : [];
-      ask(T('<b>Your turn.</b> Drag a card onto a player, or tap a card and then a player.', '<b>Du bist dran.</b> Zieh eine Karte auf eine Person, oder tipp eine Karte an und dann eine Person.') + (g.lastHand ? T(' Last hand: everything must be played.', ' Letzte Hand: Alles muss ausgespielt werden.') : ''), buttons, hint)
+      ask(T('<b>Your turn.</b> Drag or tap a card onto a player.', '<b>Du bist dran.</b> Zieh oder tipp eine Karte auf eine Person.') + (g.lastHand ? T(' Last hand: play everything.', ' Letzte Hand: Alles ausspielen.') : ''), buttons, hint)
         .then((v) => { if (v === 'keep') finish({ pass: true }); });
 
       const marks = (c) => document.querySelectorAll('.pseat').forEach((s) => {
