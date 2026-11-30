@@ -159,3 +159,45 @@ body.sheet-open { overflow: hidden; }
 .tipline.pop { animation: pop .3s cubic-bezier(.3, 1.6, .5, 1) both; }
 
 #toSetup.confirm { background: var(--rubric-dark); border-color: var(--rubric-dark); color: var(--on-leather); }
+
+/* ------------------------------------------------------------------ life dice: big, they matter most */
+.pwho .d20 { width: 48px; height: 48px; font-size: 1.2rem; }
+.overcard .hps .d20 { width: 44px; height: 44px; font-size: 1.1rem; }
+.resolve-inline .life { width: calc(var(--cw) * 1.15); }
+
+/* ------------------------------------------------------------------ PC: players to the left and right, the table in the middle */
+@media (min-width: 1000px) {
+  .pwrap { max-width: 1500px; padding: 0 24px 30px; }
+  .table { column-gap: 22px; row-gap: 14px; align-items: start; }
+  .table #bots, .table #me { display: contents; }
+  .table .pseat[data-p="1"] { grid-area: b1; }
+  .table .pseat[data-p="2"] { grid-area: b2; }
+  .table .pseat.me { grid-area: me; }
+  .table .center { grid-area: center; }
+  .table .reveal { grid-area: reveal; }
+  .table .resolve-inline { grid-area: resolve; }
+  .table .handbox { grid-area: hand; }
+  .table .glog { grid-area: log; }
+  .table.three { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(520px, 1.45fr) minmax(260px, 1fr);
+    grid-template-areas: "b1 center b2" "b1 reveal b2" "b1 me b2" "b1 resolve b2" "hand hand hand" "log log log"; }
+  .table.duo { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(560px, 2fr);
+    grid-template-areas: "b1 center" "b1 reveal" "b1 me" "b1 resolve" "hand hand" "log log"; }
+  .table .pseat:not(.me) { min-height: 420px; }
+  .pseat { --cw: 76px; padding: 12px 14px 14px; }
+  .pwho .d20 { width: 64px; height: 64px; font-size: 1.55rem; }
+  .pwho b { font-size: 1.5rem; }
+  .gear { font-size: .82rem; }
+  .ppile { min-height: calc(var(--cw) * 1.4 + 24px); }
+  .ppile .card .tag { font-size: .7rem; }
+  .backs .back { width: 24px; height: 34px; margin-left: -9px; }
+  .sayb .bub { font-size: 1.05rem; }
+  .handbox { --cw: 112px; }
+  .deck, .deckstack { width: 70px; }
+  .center { min-height: 120px; }
+  .bar { font-size: 1.05rem; }
+  .reveal { --cw: 80px; }
+  .resolve-inline { --cw: 96px; }
+}
+
+.pbar .btn { white-space: nowrap; }
+@media (max-width: 560px) { .pbar .lbl { display: none; } .pbar { gap: 8px; } }

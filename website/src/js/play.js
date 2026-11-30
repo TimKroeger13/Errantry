@@ -78,6 +78,8 @@
     for (let p = 1; p < G.nP; p++) elBots.appendChild(seatEl(p));
     elMe.appendChild(seatEl(0));
     elBots.classList.toggle('two', G.nP === 3);
+    $('#table').classList.toggle('three', G.nP === 3);
+    $('#table').classList.toggle('duo', G.nP === 2);
   }
   const seat = (p) => document.querySelector('.pseat[data-p="' + p + '"]');
 
@@ -221,7 +223,7 @@
   function resetToSetupBtn() {
     clearTimeout(confirmTimer);
     toSetupBtn.classList.remove('confirm');
-    toSetupBtn.innerHTML = T('⚙ New table', '⚙ Neuer Tisch');
+    toSetupBtn.innerHTML = '⚙ <span class="lbl">' + T('New table', 'Neuer Tisch') + '</span>';
   }
   toSetupBtn.addEventListener('click', () => {
     const running = G && !G.result;
