@@ -577,3 +577,32 @@ html.de .en, html.en .de { display: none !important; }
 .lang-switch:active { transform: scale(.95); }
 
 html.de .sum-stack.box::after { content: 'Schachtel'; font-size: .6rem; letter-spacing: .06em; }
+
+/* ------------------------------------------------------------------ play online + the way to the table */
+.playcard { display: grid; gap: 18px; align-items: center; padding: 22px 20px; border-radius: var(--radius); background: var(--wall); color: var(--on-wall);
+  box-shadow: 0 18px 44px rgba(28, 13, 2, .4); overflow: hidden; position: relative; }
+@media (min-width: 760px) { .playcard { grid-template-columns: 300px 1fr; padding: 26px 30px; } }
+.playcard h2 { color: #f0c36a; }
+.playcard .eyebrow { color: #e2c992; }
+.playcard p { color: var(--on-wall); }
+.pfan { justify-content: center; gap: 0 !important; margin: 6px 0 !important; }
+.pfan .card { --cw: clamp(62px, 17vw, 92px); transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+.pfan .hold + .hold { margin-left: calc(var(--cw) * -.5); }
+.pfan .hold:nth-child(1) { transform: rotate(-18deg) translateY(12px); } .pfan .hold:nth-child(2) { transform: rotate(-9deg) translateY(3px); }
+.pfan .hold:nth-child(4) { transform: rotate(9deg) translateY(3px); } .pfan .hold:nth-child(5) { transform: rotate(18deg) translateY(12px); }
+.playcard:hover .pfan .hold:nth-child(1) { transform: rotate(-24deg) translate(-8px, 14px); } .playcard:hover .pfan .hold:nth-child(5) { transform: rotate(24deg) translate(8px, 14px); }
+.go-play { margin-top: 6px; background: #f0c36a; border-color: #f0c36a; color: var(--ink); font-size: 1.1rem; min-height: 50px; padding: .45em 1.6em; }
+.go-play:hover { background: #ffd987; }
+.voyage { position: fixed; inset: 0; z-index: 6000; background: rgba(34, 20, 10, 0); transition: background .55s ease; pointer-events: none; }
+.voyage.dark { background: rgba(34, 20, 10, 1); }
+.voyage img { position: fixed; border-radius: 7px; box-shadow: 0 18px 40px rgba(0, 0, 0, .6); transition: transform .6s cubic-bezier(.5, 0, .25, 1); }
+
+/* life die: amber when hurt, red and gently pulsing when it gets dangerous */
+.d20.hurt { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,3 93,27 93,73 50,97 7,73 7,27' fill='%23f6dfa6' stroke='%237a4a0c' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpolygon points='50,20 80,70 20,70' fill='none' stroke='%237a4a0c' stroke-width='2' opacity='.5'/%3E%3C/svg%3E"); }
+.d20.danger { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,3 93,27 93,73 50,97 7,73 7,27' fill='%23f3b3a3' stroke='%238f1a0a' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpolygon points='50,20 80,70 20,70' fill='none' stroke='%238f1a0a' stroke-width='2' opacity='.5'/%3E%3C/svg%3E"); color: #7a1208; animation: lowpulse 1.6s ease-in-out infinite; }
+@keyframes lowpulse { 50% { transform: scale(1.08); filter: drop-shadow(0 0 5px rgba(143, 26, 10, .55)); } }
+.life.hurt svg polygon:first-child { fill: #f6dfa6; stroke: #7a4a0c; }
+.life.danger svg polygon:first-child { fill: #f3b3a3; stroke: #8f1a0a; }
+.life.danger .n { color: #7a1208; }
+.life.danger svg { animation: lowpulse 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .d20.danger, .life.danger svg { animation: none; } }

@@ -125,7 +125,7 @@
       this.rect = this.el.getBoundingClientRect();
       const p = this._local(e);
       this.pending = { item, sx: e.clientX, sy: e.clientY, ox: p.x - item.body.x, oy: p.y - item.body.y, id: e.pointerId };
-      cardEl.setPointerCapture(e.pointerId);
+      try { cardEl.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or lost pointer */ }
       e.preventDefault();
     }
 

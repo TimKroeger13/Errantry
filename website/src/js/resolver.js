@@ -342,6 +342,7 @@
       if (!animate) return;
       if (r.dead) {
         this.over = true;
+        if (this.cfg.onComplete) return this.gameResult(true, r.msg);
         this.showResult(T(`<b class="big">Fallen at ${this.player.hp} life.</b><br>${r.msg} Here the journey ends for all. Try another order.`, `<b class="big">Gefallen bei ${this.player.hp} Leben.</b><br>${r.msg} Hier endet die Fahrt für alle. Versuch eine andere Reihenfolge.`), 'bad');
         return;
       }
@@ -349,9 +350,41 @@
       else if (!this.busy) this.say(r.msg, '', false, OPT_ZONE[opt]);
     }
 
+    // online game: confirm the chosen order (or take steps back) instead of rating it
+    gameResult(dead, msg) {
+      this.hideResult();
+      const r = document.createElement('div');
+      r.className = 'result ' + (dead ? 'bad' : 'good');
+      const txt = dead
+        ? T(`<b class="big">This would be your end.</b><br>${msg} Take steps back and try another order.`, `<b class="big">Das wäre dein Ende.</b><br>${msg} Geh Schritte zurück und versuch eine andere Reihenfolge.`)
+        : T(`<b class="big">All cards resolved.</b><br>You end this round with <b>${this.player.hp}</b> life.`, `<b class="big">Alle Karten abgehandelt.</b><br>Du beendest die Runde mit <b>${this.player.hp}</b> Leben.`);
+      r.innerHTML = `<div class="rtext">${txt}</div><div class="rbtns"><button class="btn small ghost" data-a="undo">↶ ${T('Undo', 'Zurück')}</button>` +
+        (dead ? `<button class="btn small ghost" data-a="accept">${T('Accept defeat', 'Niederlage annehmen')}</button>` : `<button class="btn small" data-a="accept">${T('Done ✓', 'Fertig ✓')}</button>`) + '</div>';
+      r.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (this.completed) return; // only once – a double click must not resolve the cards twice
+        if (b.dataset.a === 'undo') this.undo();
+        else { this.completed = true; r.querySelectorAll('button').forEach((x) => { x.disabled = true; }); this.cfg.onComplete(this.actions.slice(), dead, this.player); }
+      });
+      this.board.appendChild(r);
+      this.resultEl = r;
+      say(this.board, '');
+    }
+
     finish() {
       this.over = true;
       const hp = this.player.hp, best = this.best.hp, cfg = this.cfg;
+      if (cfg.onComplete) {
+        // survived: no window – a short note, then the table folds away by itself (Undo still works for a moment)
+        this.say(T('All cards resolved: <b>' + hp + '</b> life.', 'Alle Karten abgehandelt: <b>' + hp + '</b> Leben.'), 'good', true);
+        clearTimeout(this.doneTimer);
+        this.doneTimer = setTimeout(() => {
+          if (!this.over || this.completed || this.actions.length !== this.cards.length) return;
+          this.completed = true;
+          cfg.onComplete(this.actions.slice(), false, this.player);
+        }, 1100);
+        return;
+      }
       const custom = cfg.finishText && cfg.finishText(this.player, this.best);
       if (custom) {
         this.showResult(custom, hp >= best ? 'good' : '', hp >= best);
@@ -370,6 +403,8 @@
 
     updateLife(animate, delta) {
       this.lifeN.textContent = this.player.hp;
+      this.lifeEl.classList.toggle('danger', this.player.hp <= 5);
+      this.lifeEl.classList.toggle('hurt', this.player.hp > 5 && this.player.hp <= 10);
       if (!animate || !delta) return;
       this.lifeEl.classList.remove('hit', 'heal');
       void this.lifeEl.offsetWidth;

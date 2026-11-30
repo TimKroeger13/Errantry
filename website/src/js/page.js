@@ -49,6 +49,40 @@
   W.onVisible($('.hero .fan'), () => W.heroFan($('.hero .fan')));
 
   // the conversation pops up bubble by bubble when it scrolls into view
+  // the way to the online table: the fanned cards gather into one deck, the page darkens, then we go
+  const go = $('.go-play');
+  if (go) go.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return;
+    try { sessionStorage.setItem('errantry-arrive', '1'); } catch (err) { /* ignore */ }
+    if (root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    e.preventDefault();
+    const href = go.getAttribute('href');
+    const v = document.createElement('div');
+    v.className = 'voyage';
+    document.body.appendChild(v);
+    const W = innerWidth, H = innerHeight, w = 110, hgt = w * 1.4;
+    const imgs = [...document.querySelectorAll('.pfan .card img')].map((im, i, all) => {
+      const r = im.getBoundingClientRect();
+      const c = im.cloneNode();
+      Object.assign(c.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', transform: 'none', zIndex: 6001 + i });
+      v.appendChild(c);
+      return { c, r, i, n: all.length };
+    });
+    requestAnimationFrame(() => {
+      v.classList.add('dark');
+      imgs.forEach(({ c, r, i, n }) => {
+        const s = w / r.width, k = i - (n - 1) / 2;
+        c.style.transitionDelay = i * 0.05 + 's';
+        c.style.transformOrigin = '0 0';
+        c.style.transform = `translate(${W / 2 - w / 2 - r.left + k * 2}px, ${H / 2 - hgt / 2 - r.top - k * 2}px) rotate(${k * 3}deg) scale(${s})`;
+      });
+    });
+    setTimeout(() => { imgs.forEach(({ c, i }) => { c.style.transitionDelay = '0s'; c.style.transform += ` rotate(${i % 2 ? 6 : -6}deg)`; }); }, 760);
+    setTimeout(() => { location.href = href; }, 1050);
+    // coming back with the browser's back button: remove the curtain
+    addEventListener('pageshow', () => v.remove(), { once: true });
+  });
+
   const chat = $('.chat');
   if (chat) {
     const cio = new IntersectionObserver((es) => {

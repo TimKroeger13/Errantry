@@ -1263,7 +1263,7 @@
   function consistentWithSignals(g, q, hand) {
     const P = g.policy, sig = g.signals;
     if (!sig) return true;
-    if (sig.flee && sig.flee.first) {
+    if (sig.flee && sig.flee.first && sig.flee.first[q] != null) { // null: q said nothing (online game: the human decides)
       const d = fleeDeltaHand(g, hand);
       if (fleeLevel(P, d) !== sig.flee.first[q]) return false;
       if (P.pimcUseFinal) {
@@ -1271,7 +1271,7 @@
         for (let r = 1; r < rs.length; r++) if (fleeLevelFinal(P, d, rs[r - 1], q) !== rs[r][q]) return false;
       }
     }
-    if (sig.start && sig.start.rounds) {
+    if (sig.start && sig.start.rounds && sig.start.rounds[0][q] != null) {
       // q's statements must follow from the hypothetical hand and what q heard
       const imp = startImpact(g, hand), rs = sig.start.rounds;
       if (startLevel(P, imp) !== rs[0][q]) return false;
@@ -1315,5 +1315,7 @@
     DEATH, DEFAULT_POLICY, PRESETS, makePolicy,
     makeCtx, evalSoft, evalEnd, stateOf, resolvePile, marginal,
     legalMoves, choosePlay, resolveActions, decideFlee, decideStart, fleeDelta, impact, posNeg, bottomPosNeg,
+    // negotiation steps, used by the online game (a human takes part in the talking)
+    fleeLevel, fleeLevelFinal, startLevel, startImpact, SIGNAL_NUM,
   };
 });

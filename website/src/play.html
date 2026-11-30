@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Errantry · Play online · Online spielen</title>
+<meta name="description" content="Play Errantry in your browser with one or two bots. Errantry im Browser mit einem oder zwei Bots spielen.">
+<meta name="theme-color" content="#22140a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Errantry">
+<meta property="og:title" content="Errantry – Play online">
+<meta property="og:description" content="Sit down at the table with one or two bots and cross a deck full of foes together. English &amp; Deutsch.">
+<meta property="og:url" content="https://tkroeger.com/errantry/play/">
+<meta property="og:image" content="https://tkroeger.com/errantry/og-rules.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>window.__errs=[];addEventListener('error',function(e){__errs.push(e.message)});</script>
+<script src="js/i18n.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="play.css">
+<!--CARDDATA-->
+</head>
+<body class="play-page">
+
+<div class="arrive" aria-hidden="true"><div class="arrive-deck"></div></div>
+
+<button class="lang-switch" type="button">
+  <span class="en" lang="de">🌐 Deutsch</span><span class="de" lang="en">🌐 English</span>
+</button>
+
+<header class="pbar">
+  <a class="btn small ghost back" href="../index.html"><span class="en">← Rules</span><span class="de">← Regeln</span></a>
+  <span class="ptitle">Errantry</span>
+  <span class="pstatus" id="status"></span>
+</header>
+
+<main class="pwrap">
+
+  <section class="setup" id="setup">
+    <div class="setup-fan cards-row" data-cards="KS 9D JK* 7H QC"></div>
+    <h1><span class="en">Sit down at the table</span><span class="de">Setzt euch an den Tisch</span></h1>
+    <p class="en">Play Errantry with one or two bots. They only see their own cards, just like a human partner, and they tell you their wishes with the four words. <b>You</b> make the final call.</p>
+    <p class="de">Spiele Errantry mit einem oder zwei Bots. Sie sehen nur ihre eigenen Karten, genau wie ein menschlicher Partner, und sagen dir ihre Wünsche mit den vier Wörtern. <b>Du</b> triffst die Entscheidung.</p>
+
+    <div class="opt">
+      <b><span class="en">Who plays?</span><span class="de">Wer spielt?</span></b>
+      <div class="seg" role="group" id="optPlayers">
+        <button class="btn small" data-players="2"><span class="en">You + 1 bot</span><span class="de">Du + 1 Bot</span></button>
+        <button class="btn small" data-players="3"><span class="en">You + 2 bots</span><span class="de">Du + 2 Bots</span></button>
+      </div>
+    </div>
+    <div class="opt">
+      <b><span class="en">Variant</span><span class="de">Variante</span></b>
+      <div class="seg" role="group" id="optVariant">
+        <button class="btn small" data-variant="tutorial">Tutorial</button>
+        <button class="btn small" data-variant="standard">Standard</button>
+        <button class="btn small" data-variant="expansion"><span class="en">Expansion</span><span class="de">Erweiterung</span></button>
+      </div>
+      <p class="small vnote" id="vnote"></p>
+    </div>
+    <button class="btn deal-btn" id="startGame"><span class="en">Deal the cards</span><span class="de">Karten austeilen</span></button>
+    <p class="small"><a href="../index.html"><span class="en">New to Errantry? Read the rules first.</span><span class="de">Neu bei Errantry? Lies zuerst die Regeln.</span></a></p>
+  </section>
+
+  <section class="table" id="table" hidden>
+    <div class="seats bots" id="bots"></div>
+    <div class="center">
+      <div class="deck" id="deck"><div class="deckstack"></div><span class="deckn" id="deckn"></span></div>
+      <div class="dice" id="dice" aria-live="polite"></div>
+    </div>
+    <div class="seats mine" id="me"></div>
+    <div class="resolve-inline" id="resolveHost" hidden></div>
+    <div class="handbox">
+      <div class="hand-label"><span class="en">Your hand</span><span class="de">Deine Hand</span></div>
+      <div class="hand" id="hand"></div>
+    </div>
+    <div class="bar" id="bar" aria-live="polite">
+      <p class="prompt" id="prompt"></p>
+      <div class="choices" id="choices"></div>
+    </div>
+    <details class="glog"><summary><span class="en">Game log</span><span class="de">Spielverlauf</span></summary><ol id="log"></ol></details>
+  </section>
+
+</main>
+
+<div class="overlay" id="over" hidden></div>
+
+<script src="js/physics.js"></script>
+<script src="js/drag.js"></script>
+<script src="js/deck.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/resolver.js"></script>
+<script src="../../simulation/src/rng.js"></script>
+<script src="../../simulation/src/config.js"></script>
+<script src="../../simulation/src/rules.js"></script>
+<script src="../../simulation/src/tuned.js"></script>
+<script src="../../simulation/src/ai.js"></script>
+<script src="../../simulation/src/engine.js"></script>
+<script src="js/game.js"></script>
+<script src="js/play.js"></script>
+</body>
+</html>

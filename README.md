@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="#-rules-website"><b>📖 Rules website</b></a> &nbsp;·&nbsp;
+  <a href="#-play-online"><b>🃏 Play online</b></a> &nbsp;·&nbsp;
   <a href="#-balancing-simulator"><b>🎲 Balancing simulator</b></a> &nbsp;·&nbsp;
   <a href="#repository-layout"><b>🗂 Repository</b></a>
 </p>
@@ -62,6 +63,21 @@
 | Test | `website/test/` checks the page's rules against the simulator engine (20 000 random piles) and every puzzle's best result |
 | Publish | only `website/dist/` goes online, e.g. as nginx `root` – after `git pull` the page is up to date |
 | Translate | every text exists twice (`class="en"` / `class="de"`); scripts use `T('English', 'Deutsch')` |
+
+---
+
+## 🃏 Play online
+
+**No companions at hand? Sit down at the table with one or two bots.** The bots are the simulator's *human* AI: they only see their own cards, say their wishes with the four words, and you make the final call – flee or fight, and whether you start. Drag or tap your cards onto a player, resolve your pile on the familiar table, and watch the bots play and resolve theirs. A 💡 hint shows what the AI would do in your place.
+
+<p align="center">
+  <img src="docs/images/website-play.webp" alt="Playing Errantry online against two bots" width="80%">
+</p>
+
+**Open it:** [`website/dist/play/index.html`](website/dist/play/index.html), or from the bottom of the rules page – the cards gather into a deck and lead you to the table.
+
+- Game flow: `website/src/js/game.js` drives the simulator's engine round by round (no DOM); `website/src/js/play.js` is the table.
+- Test: `website/test/game.test.js` plays whole games headless, with the AI and with random moves in your seat.
 
 ---
 
@@ -117,8 +133,8 @@ Configuration names (`cli/configs.js`): `std2`, `std3`, `magic2`, `smith2`, `mix
 ```
 Errantry/
 ├─ website/            rules website
-│  ├─ src/             source: index.html, style.css, js/, assets/
-│  ├─ dist/index.html  built page (one file, the one you publish)
+│  ├─ src/             source: index.html (rules), play.html (online game), js/, assets/
+│  ├─ dist/            built pages: index.html and play/index.html (one file each, published)
 │  ├─ build.js · test/ · tools/
 ├─ simulation/         balancing simulator
 │  ├─ src/ · ui/ · cli/ · tuning/ · runs/ · test/
