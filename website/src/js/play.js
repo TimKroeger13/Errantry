@@ -148,7 +148,13 @@
 
   function setTurn(p) { document.querySelectorAll('.pseat').forEach((s) => s.classList.toggle('turn', +s.dataset.p === p)); }
   function log(html) { const li = h('li', '', html); elLog.appendChild(li); }
-  function sayAt(p, html, kind, sticky) { const s = seat(p); root.ErrSay(s, html, { kind, sticky, at: { x: s.clientWidth / 2, y: -8 } }); }
+  // a note at a seat goes below the name and life die, never over them
+  function sayAt(p, html, kind, sticky) { const s = seat(p), head = $('.pwho', s); root.ErrSay(s, html, { kind, sticky, at: { x: s.clientWidth / 2, y: head.offsetTop + head.offsetHeight + 6 } }); }
+  // what a bot is doing right now, in its speech bubble under the name
+  function note(p, html, kind) {
+    const b = $('.sayb', seat(p));
+    b.innerHTML = html ? `<span class="bub note ${kind || ''}">${html}</span>` : '';
+  }
   function bubble(p, text, level, words) {
     words = words || WORD;
     const b = $('.sayb', seat(p));
@@ -617,12 +623,13 @@
       const el = $('.ppile [data-id="' + a.card.id + '"]', seat(p));
       if (el) el.classList.add('resolving');
       render();
-      sayAt(p, '<b>' + NAMES[p] + ':</b> ' + r.msg, r.dmg ? 'bad' : r.heal ? 'good' : '');
+      note(p, r.msg, r.dmg ? 'bad' : r.heal ? 'good' : '');
       if (r.dmg || r.heal) lifeFx(p, r.heal - r.dmg);
       await sleep(reduced() ? 450 : 850);
       if (el) el.classList.add('done');
     }
     override = null;
+    note(p, '');
     const ok = G.applyBot(p, acts);
     log(NAMES[p] + T(' resolves: ', ' handelt ab: ') + pl.hp + T(' life.', ' Leben.'));
     render();

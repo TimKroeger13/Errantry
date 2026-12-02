@@ -240,3 +240,7 @@ body.sheet-open { overflow: hidden; }
   .pbar .btn, .pstatus { font-size: clamp(.9rem, .9vw, 1.1rem); }
   .ptitle { font-size: clamp(1.5rem, 1.6vw, 2rem); }
 }
+
+.sayb .bub.note { border-radius: 14px; animation: none; }
+.sayb .bub.note.bad { border-color: var(--rubric); background: #f9e1cf; }
+.sayb .bub.note.good { border-color: var(--good); background: #edf0d2; }
